@@ -101,6 +101,8 @@ h2 { font-size: 19px; margin: 26px 0 10px; }
   text-decoration: none;
 }
 .chip.on { background: var(--gold); color: #161616; border-color: var(--gold); font-weight: 700; }
+.chip .count { color: var(--muted); font-weight: 400; }
+.chip.on .count { color: #161616; }
 .selects { display: flex; gap: 12px; flex-wrap: wrap; }
 .selects label { font-size: 13px; color: var(--muted); }
 .selects select {

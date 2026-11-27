@@ -35,12 +35,15 @@ export function rows(deals) {
   return `<div class="grid">${deals.map(dealCard).join('')}</div>`;
 }
 
-export function filterBar(state, categories, stores) {
+export function filterBar(state, categories, stores, all) {
+  const counts = {};
+  all.forEach((d) => { counts[d.category] = (counts[d.category] || 0) + 1; });
   const chip = (label, value, current, key) =>
-    `<a class="chip${current === value ? ' on' : ''}" href="#/${stateHash({ ...state, [key]: value, page: undefined })}">${escape(label)}</a>`;
+    `<a class="chip${current === value ? ' on' : ''}" href="#/${stateHash({ ...state, [key]: value, page: undefined })}">${escape(label)}${value ? ` <span class="count">${counts[value] || 0}</span>` : ''}</a>`;
   const catChips = ['All', ...categories].map((c) => chip(c, c === 'All' ? '' : c, state.cat, 'cat')).join('');
   const storeOptions = ['All stores', ...stores].map((s) => `<option value="${s === 'All stores' ? '' : escape(s)}" ${state.store === (s === 'All stores' ? '' : s) ? 'selected' : ''}>${escape(s)}</option>`).join('');
   const minOptions = [['', 'Any discount'], ['30', '30% off or more'], ['40', '40% off or more'], ['50', '50% off or more']].map(([v, l]) => `<option value="${v}" ${state.min === v ? 'selected' : ''}>${l}</option>`).join('');
+  const priceOptions = [['', 'Any price'], ['under50', 'Under $50'], ['50-100', '$50 – $100'], ['100-250', '$100 – $250'], ['250plus', '$250 and up']].map(([v, l]) => `<option value="${v}" ${state.price === v ? 'selected' : ''}>${l}</option>`).join('');
   const signalOptions = [['', 'Any verdict'], ['new-low', 'New lows only'], ['strong', 'Strong prices'], ['routine', 'Routine sales']].map(([v, l]) => `<option value="${v}" ${state.signal === v ? 'selected' : ''}>${l}</option>`).join('');
   const sortOptions = [['discount', 'Biggest discount'], ['price-asc', 'Lowest price'], ['price-desc', 'Highest price'], ['saved', 'Biggest saving $']].map(([v, l]) => `<option value="${v}" ${state.sort === v ? 'selected' : ''}>${l}</option>`).join('');
   return `<section class="filters">
@@ -49,6 +52,7 @@ export function filterBar(state, categories, stores) {
   <div class="selects">
     <label>Store <select id="store">${storeOptions}</select></label>
     <label>Discount <select id="min">${minOptions}</select></label>
+    <label>Price <select id="price">${priceOptions}</select></label>
     <label>Verdict <select id="signal">${signalOptions}</select></label>
     <label>Sort <select id="sort">${sortOptions}</select></label>
   </div>
@@ -60,6 +64,7 @@ export function stateHash(state) {
   if (state.cat) p.set('cat', state.cat);
   if (state.store) p.set('store', state.store);
   if (state.min) p.set('min', state.min);
+  if (state.price) p.set('price', state.price);
   if (state.signal) p.set('signal', state.signal);
   if (state.sort && state.sort !== 'discount') p.set('sort', state.sort);
   if (state.q) p.set('q', state.q);
@@ -71,11 +76,13 @@ export function statsBar(deals, all) {
   const avg = Math.round(deals.reduce((a, d) => a + percentOff(d), 0) / Math.max(1, deals.length));
   const best = deals.reduce((m, d) => Math.max(m, percentOff(d)), 0);
   const lows = all.filter((d) => d.signal === 'new-low').length;
+  const totalSaved = all.reduce((a, d) => a + saved(d), 0);
   return `<section class="stats">
   <div><strong>${all.length}</strong> deals checked</div>
   <div><strong>${lows}</strong> new lows</div>
   <div><strong>${best}%</strong> biggest cut</div>
   <div><strong>${avg}%</strong> average cut</div>
+  <div><strong>${usd(totalSaved)}</strong> total savings</div>
   <div><strong>${deals.length}</strong> showing</div>
 </section>`;
 }
@@ -84,7 +91,7 @@ export function listPage(state, shown, all, categories, stores) {
   return `<h1>Black Friday, checked for real.</h1>
 <p class="lede">Every deal below was read at its store or in a deals roundup that names the store, on Nov 27, 2026. Prices change fast — each card says when it was checked and where. The verdict on each one says whether it is really a deal.</p>
 ${statsBar(shown, all)}
-${filterBar(state, categories, stores)}
+${filterBar(state, categories, stores, all)}
 ${rows(shown)}`;
 }
 

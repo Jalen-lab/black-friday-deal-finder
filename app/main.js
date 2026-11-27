@@ -21,6 +21,7 @@ function readState() {
     cat: p.get('cat') || '',
     store: p.get('store') || '',
     min: p.get('min') || '',
+    price: p.get('price') || '',
     signal: p.get('signal') || '',
     sort: p.get('sort') || 'discount',
     q: p.get('q') || '',
@@ -35,6 +36,10 @@ function applyFilters(state) {
     if (state.store && d.store !== state.store) return false;
     if (state.signal && d.signal !== state.signal) return false;
     if (percentOff(d) < min) return false;
+    if (state.price === 'under50' && d.price >= 50) return false;
+    if (state.price === '50-100' && (d.price < 50 || d.price >= 100)) return false;
+    if (state.price === '100-250' && (d.price < 100 || d.price >= 250)) return false;
+    if (state.price === '250plus' && d.price < 250) return false;
     if (q && `${d.title} ${d.store} ${d.category}`.toLowerCase().indexOf(q) === -1) return false;
     return true;
   });
@@ -69,6 +74,7 @@ function render() {
     };
     app.querySelector('#store').addEventListener('change', (e) => go({ store: e.target.value }));
     app.querySelector('#min').addEventListener('change', (e) => go({ min: e.target.value }));
+    app.querySelector('#price').addEventListener('change', (e) => go({ price: e.target.value }));
     app.querySelector('#signal').addEventListener('change', (e) => go({ signal: e.target.value }));
     app.querySelector('#sort').addEventListener('change', (e) => go({ sort: e.target.value }));
   }
